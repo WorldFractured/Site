@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Prisma Tech{% endblock %}
+{% block content %}
+<!-- Link para o CSS personalizado do dashboard -->
+<link rel="stylesheet" href="../static/css/dashboard.css">
+
+<div class="container-fluid">
+
+    <div class="mb-3 mt-2">
+
+        <div class="title">
+            <h2 class="bi bi-person"></h2>
+            <h1> Bem-vindo(a) {{ usuario.username }} ao sistema!</h1>
+        </div>
+
+        <!-- Cards com indicadores principais -->
+        <div class="row mb-5">
+            <!-- Card Vendas -->
+            <div class="col-12 col-md-3 ">
+                <div class="card shadow border-0 rounded-3">
+                    <div
+                        class="card-body py-4 d-flex flex-column align-items-center justify-content-center text-center">
+                        <p id="dash" class="fw-bold mb-2">
+                            R$ {{ vendas }}
+                        </p>
+                        <div class="mb-0">
+                            <span class="fw-bold">
+                                Vendas
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card Pedidos -->
+            <div class="col-12 col-md-3">
+                <div class="card shadow border-0 rounded-3">
+                    <div
+                        class="card-body py-4 d-flex flex-column align-items-center justify-content-center text-center">
+                        <p id="dash" class="fw-bold mb-2">
+                            {{ pedidos }}
+                        </p>
+                        <div class="mb-0">
+                            <span class="fw-bold">
+                                Pedidos
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card Estoque -->
+            <div class="col-12 col-md-3">
+                <div class="card shadow border-0 rounded-3">
+                    <div
+                        class="card-body py-4 d-flex flex-column align-items-center justify-content-center text-center">
+                        <p id="dash" class="fw-bold mb-2">
+                            {{ estoque }}
+                        </p>
+                        <div class="mb-0">
+                            <span class="fw-bold">
+                                Estoque
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card Clientes -->
+            <div class="col-12 col-md-3">
+                <div class="card shadow border-0 rounded-3">
+                    <div
+                        class="card-body py-4 d-flex flex-column align-items-center justify-content-center text-center">
+                        <p id="dash" class="fw-bold mb-2">
+                            {{ clientes }}
+                        </p>
+                        <div class="mb-0">
+                            <span class="fw-bold">
+                                Clientes
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-12">
+            <canvas id="clientes-pedidos-chart" class=""></canvas>
+
+            <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+            <script>
+                fetch('/api/clientes-pedidos')
+                    .then(response => response.json())
+                    .then(json => {
+                        const ctx = document.getElementById('clientes-pedidos-chart').getContext('2d');
+                        new Chart(ctx, {
+                            type: 'bar',
+                            data: {
+                                labels: json.labels,
+                                datasets: [{
+                                    label: 'Pedidos por Cliente',
+                                    data: json.data,
+                                    backgroundColor: 'rgba(54, 162, 235, 0.7)'
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                scales: {
+                                    y: { beginAtZero: true }
+                                }
+                            }
+                        });
+                    });
+            </script>
+            <br>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gerenciamento para Pequenas Empresas</title>
+    <!-- TailwindCSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- jsPDF for PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- Chart.js for simple charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Custom CSS for charts and modals */
+        .chart-container { position: relative; height: 200px; width: 100%; }
+        .modal { display: none; position: fixed; z-index: 1; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); }
+        .modal-content { background-color: #fefefe; margin: 15% auto; padding: 20px; border: 1px solid #888; width: 80%; max-width: 600px; }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans">
+    <header class="bg-blue-600 text-white py-4">
+        <div class="container mx-auto text-center">
+            <h1 class="text-3xl font-bold">Sistema de Gerenciamento para Pequenas Empresas</h1>
+            <p class="text-sm mt-2">Gerencie finanças, vendas, estoque e clientes de forma eficiente</p>
+        </div>
+    </header>
+    <nav class="bg-white shadow-md">
+        <div class="container mx-auto">
+            <ul class="flex justify-around py-4">
+                <li><a href="#dashboard" class="tab-link text-blue-600 hover:text-blue-800" data-tab="dashboard">Dashboard</a></li>
+                <li><a href="#financeiro" class="tab-link text-blue-600 hover:text-blue-800" data-tab="financeiro">Controle Financeiro</a></li>
+                <li><a href="#vendas" class="tab-link text-blue-600 hover:text-blue-800" data-tab="vendas">Gestão de Vendas</a></li>
+                <li><a href="#estoque" class="tab-link text-blue-600 hover:text-blue-800" data-tab="estoque">Controle de Estoque</a></li>
+                <li><a href="#clientes" class="tab-link text-blue-600 hover:text-blue-800" data-tab="clientes">Análise de Clientes</a></li>
+                <li><a href="#relatorios" class="tab-link text-blue-600 hover:text-blue-800" data-tab="relatorios">Relatórios</a></li>
+            </ul>
+        </div>
+    </nav>
+    <main class="container mx-auto p-4">
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="tab-content">
+            <h2 class="text-2xl font-bold mb-4">Dashboard Principal</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white p-4 rounded shadow">
+                    <h3 class="text-lg font-semibold">Lucro Mensal</h3>
+                    <p id="lucro-mensal" class="text-2xl text-green-600">R$ 0,00</p>
+                </div>
+                <div class="bg-white p-4 rounded shadow">
+                    <h3 class="text-lg font-semibold">Vendas Totais</h3>
+                    <p id="vendas-totais" class="text-2xl text-blue-600">R$ 0,00</p>
+                </div>
+                <div class="bg-white p-4 rounded shadow">
+                    <h3 class="text-lg font-semibold">Estoques Baixos</h3>
+                    <p id="estoques-baixos" class="text-2xl text-red-600">0</p>
+                </div>
+                <div class="bg-white p-4 rounded shadow">
+                    <h3 class="text-lg font-semibold">Clientes Ativos</h3>
+                    <p id="clientes-ativos" class="text-2xl text-purple-600">0</p>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-8">
+                <div class="bg-white p-4 rounded shadow">
+                    <h3 class="text-lg font-semibold">Gráfico de Vendas por Produto</h3>
+                    <canvas id="chart-vendas"></canvas>
+                </div>
+                <div class="bg-white p-4 rounded shadow">
+                    <h3 class="text-lg font-semibold">Gráfico de Lucro Mensal</h3>
+                    <canvas id="chart-lucro"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Controle Financeiro Section -->
+        <section id="financeiro" class="tab-content hidden">
+            <h2 class="text-2xl font-bold mb-4">Controle Financeiro</h2>
+            <button id="btn-add-transacao" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Adicionar Transação</button>
+            <table class="min-w-full bg-white mt-4 rounded shadow">
+                <thead>
+                    <tr class="bg-gray-200">
+                        <th class="py-2 px-4 border">Tipo</th>
+                        <th class="py-2 px-4 border">Categoria</th>
+                        <th class="py-2 px-4 border">Valor</th>
+                        <th class="py-2 px-4 border">Descrição</th>
+                        <th class="py-2 px-4 border">Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="transacoes-body">
+                </tbody>
+            </table>
+            <div class="mt-4">
+                <p>Total Receitas: <span id="total-receitas">R$ 0,00</span></p>
+                <p>Total Despesas Empresariais: <span id="total-despesas-emp">R$ 0,00</span></p>
+                <p>Total Despesas Pessoais: <span id="total-despesas-pes">R$ 0,00</span></p>
+                <p><strong>Lucro Líquido: <span id="lucro-liquido">R$ 0,00</span></strong></p>
+            </div>
+            <div id="modal-transacao" class="modal">
+                <div class="modal-content">
+                    <span class="close text-right text-xl cursor-pointer">&times;</span>
+                    <h3 class="text-lg font-bold mb-4">Adicionar Transação</h3>
+                    <form id="form-transacao">
+                        <label class="block mb-2">Tipo:</label>
+                        <select name="tipo" class="w-full p-2 border rounded mb-4" required>
+                            <option value="receita">Receita</option>
+                            <option value="despesa">Despesa</option>
+                        </select>
+                        <label class="block mb-2">Categoria:</label>
+                        <select name="categoria" class="w-full p-2 border rounded mb-4" required>
+                            <option value="empresarial">Empresarial</option>
+                            <option value="pessoal">Pessoal</option>
+                        </select>
+                        <label class="block mb-2">Valor:</label>
+                        <input type="number" name="valor" class="w-full p-2 border rounded mb-4" step="0.01" required>
+                        <label class="block mb-2">Descrição:</label>
+                        <input type="text" name="descricao" class="w-full p-2 border rounded mb-4" required>
+                        <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Salvar</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Gestão de Vendas Section -->
+        <section id="vendas" class="tab-content hidden">
+            <h2 class="text-2xl font-bold mb-4">Gestão de Vendas</h2>
+            <button id="btn-add-venda" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Registrar Venda</button>
+            <table class="min-w-full bg-white mt-4 rounded shadow">
+                <thead>
+                    <tr class="bg-gray-200">
+                        <th class="py-2 px-4 border">Produto</th>
+                        <th class="py-2 px-4 border">Quantidade</th>
+                        <th class="py-2 px-4 border">Valor Unitário</th>
+                        <th class="py-2 px-4 border">Total</th>
+                        <th class="py-2 px-4 border">Cliente</th>
+                        <th class="py-2 px-4 border">Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="vendas-body">
+                </tbody>
+            </table>
+            <div class="mt-4">
+                <p>Ticket Médio: <span id="ticket-medio">R$ 0,00</span></p>
+                <h3 class="text-lg font-bold mt-4">Produtos Mais Lucrativos</h3>
+                <ul id="produtos-lucrativos" class="list-disc list-inside"></ul>
+            </div>
+            <div id="modal-venda" class="modal">
+                <div class="modal-content">
+                    <span class="close text-right text-xl cursor-pointer">&times;</span>
+                    <h3 class="text-lg font-bold mb-4">Registrar Venda</h3>
+                    <form id="form-venda">
+                        <label class="block mb-2">Produto:</label>
+                        <input type="text" name="produto" class="w-full p-2 border rounded mb-4" required>
+                        <label class="block mb-2">Quantidade:</label>
+                        <input type="number" name="quantidade" class="w-full p-2 border rounded mb-4" required>
+                        <label class="block mb-2">Valor Unitário:</label>
+                        <input type="number" name="valorUnitario" class="w-full p-2 border rounded mb-4" step="0.01" required>
+                        <label class="block mb-2">Cliente ID:</label>
+                        <input type="text" name="cliente" class="w-full p-2 border rounded mb-4" placeholder="Digite o nome do cliente ou deixe vazio">
+                        <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Salvar</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Controle de Estoque Section -->
+        <section id="estoque" class="tab-content hidden">
+            <h2 class="text-2xl font-bold mb-4">Controle de Estoque</h2>
+            <button id="btn-add-produto" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Adicionar Produto</button>
+            <table class="min-w-full bg-white mt-4 rounded shadow">
+                <thead>
+                    <tr class="bg-gray-200">
+                        <th class="py-2 px-4 border">Nome</th>
+                        <th class="py-2 px-4 border">Quantidade Atual</th>
+                        <th class="py-2 px-4 border">Quantidade Mínima</th>
+                        <th class="py-2 px-4 border">Quantidade Máxima</th>
+                        <th class="py-2 px-4 border">Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="estoque-body">
+                </tbody>
+            </table>
+            <div id="modal-produto" class="modal">
+                <div class="modal-content">
+                    <span class="close text-right text-xl cursor-pointer">&times;</span>
+                    <h3 class="text-lg font-bold mb-4">Adicionar Produto</h3>
+                    <form id="form-produto">
+                        <label class="block mb-2">Nome do Produto:</label>
+                        <input type="text" name="nome" class="w-full p-2 border rounded mb-4" required>
+                        <label class="block mb-2">Quantidade Inicial:</label>
+                        <input type="number" name="quantidade" class="w-full p-2 border rounded mb-4" required>
+                        <label class="block mb-2">Quantidade Mínima:</label>
+                        <input type="number" name="quantMin" class="w-full p-2 border rounded mb-4" required>
+                        <label class="block mb-2">Quantidade Máxima:</label>
+                        <input type="number" name="quantMax" class="w-full p-2 border rounded mb-4" required>
+                        <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Salvar</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Análise de Clientes Section -->
+        <section id="clientes" class="tab-content hidden">
+            <h2 class="text-2xl font-bold mb-4">Análise de Clientes</h2>
+            <button id="btn-add-cliente" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Adicionar Cliente</button>
+            <table class="min-w-full bg-white mt-4 rounded shadow">
+                <thead>
+                    <tr class="bg-gray-200">
+                        <th class="py-2 px-4 border">Nome</th>
+                        <th class="py-2 px-4 border">Email</th>
+                        <th class="py-2 px-4 border">Total Compras</th>
+                        <th class="py-2 px-4 border">Status</th>
+                        <th class="py-2 px-4 border">Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="clientes-body">
+                </tbody>
+            </table>
+            <div id="modal-cliente" class="modal">
+                <div class="modal-content">
+                    <span class="close text-right text-xl cursor-pointer">&times;</span>
+                    <h3 class="text-lg font-bold mb-4">Adicionar Cliente</h3>
+                    <form id="form-cliente">
+                        <label class="block mb-2">Nome:</label>
+                        <input type="text" name="nome" class="w-full p-2 border rounded mb-4" required>
+                        <label class="block mb-2">Email:</label>
+                        <input type="email" name="email" class="w-full p-2 border rounded mb-4" required>
+                        <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Salvar</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Relatórios Section -->
+        <section id="relatorios" class="tab-content hidden">
+            <h2 class="text-2xl font-bold mb-4">Relatórios</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <button class="bg-green-600 text-white p-4 rounded shadow hover:bg-green-700" onclick="gerarRelatorioFinanceiro()">Gerar Relatório Financeiro (PDF)</button>
+                <button class="bg-green-600 text-white p-4 rounded shadow hover:bg-green-700" onclick="gerarRelatorioVendas()">Gerar Relatório de Vendas (PDF)</button>
+                <button class="bg-green-600 text-white p-4 rounded shadow hover:bg-green-700" onclick="gerarRelatorioEstoque()">Gerar Relatório de Estoque (PDF)</button>
+                <button class="bg-green-600 text-white p-4 rounded shadow hover:bg-green-700" onclick="gerarRelatorioClientes()">Gerar Relatório de Clientes (PDF)</button>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // Dados em memória e localStorage
+        let transacoes = JSON.parse(localStorage.getItem('transacoes')) || [];
+        let vendas = JSON.parse(localStorage.getItem('vendas')) || [];
+        let produtos = JSON.parse(localStorage.getItem('produtos')) || [];
+        let clientes = JSON.parse(localStorage.getItem('clientes')) || [];
+
+        // Funções de navegação por tabs
+        document.querySelectorAll('.tab-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetTab = this.getAttribute('data-tab');
+                document.querySelectorAll('.tab-content').forEach(section => section.classList.add('hidden'));
+                document.getElementById(targetTab).classList.remove('hidden');
+            });
+        });
+
+        // Controle Financeiro
+        function renderTransacoes() {
+            const body = document.getElementById('transacoes-body');
+            body.innerHTML = '';
+            let totalReceitas = 0, totalDespesasEmp = 0, totalDespesasPes = 0;
+            transacoes.forEach((t, i) => {
+                const row = `<tr class="text-center">
+                    <td class="py-2 px-4 border">${t.tipo}</td>
+                    <td class="py-2 px-4 border">${t.categoria}</td>
+                    <td class="py-2 px-4 border">R$ ${t.valor.toFixed(2)}</td>
+                    <td class="py-2 px-4 border">${t.descricao}</td>
+                    <td class="py-2 px-4 border"><button onclick="deletarTransacao(${i})" class="bg-red-600 text-white px-2 py-1 rounded">Remover</button></td>
+                </tr>`;
+                body.innerHTML += row;
+                if (t.tipo === 'receita') totalReceitas += t.valor;
+                else if (t.categoria === 'empresarial') totalDespesasEmp += t.valor;
+                else totalDespesasPes += t.valor;
+            });
+            document.getElementById('total-receitas').textContent = `R$ ${totalReceitas.toFixed(2)}`;
+            document.getElementById('total-despesas-emp').textContent = `R$ ${totalDespesasEmp.toFixed(2)}`;
+            document.getElementById('total-despesas-pes').textContent = `R$ ${totalDespesasPes.toFixed(2)}`;
+            const lucro = totalReceitas - totalDespesasEmp;
+            document.getElementById('lucro-liquido').textContent = `R$ ${lucro.toFixed(2)}`;
+            document.getElementById('lucro-mensal').textContent = `R$ ${lucro.toFixed(2)}`;
+            salvarDados();
+        }
+
+        document.getElementById('btn-add-transacao').addEventListener('click', () => {
+            document.getElementById('modal-transacao').style.display = 'block';
+        });
+        document.querySelector('#modal-transacao .close').addEventListener('click', () => {
+            document.getElementById('modal-transacao').style.display = 'none';
+        });
+        document.getElementById('form-transacao').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            transacoes.push({
+                tipo: formData.get('tipo'),
+                categoria: formData.get('categoria'),
+                valor: parseFloat(formData.get('valor')),
+                descricao: formData.get('descricao')
+            });
+            renderTransacoes();
+            e.target.reset();
+            document.getElementById('modal-transacao').style.display = 'none';
+        });
+        function deletarTransacao(index) {
+            transacoes.splice(index, 1);
+            renderTransacoes();
+        }
+
+        // Gestão de Vendas
+        function renderVendas() {
+            const body = document.getElementById('vendas-body');
+            body.innerHTML = '';
+            let totalVendas = 0, totalExit = 0, produtosTemp = {};
+            vendas.forEach((v, i) => {
+                const row = `<tr class="text-center">
+                    <td class="py-2 px-4 border">${v.produto}</td>
+                    <td class="py-2 px-4 border">${v.quantidade}</td>
+                    <td class="py-2 px-4 border">R$ ${v.valorUnitario.toFixed(2)}</td>
+                    <td class="py-2 px-4 border">R$ ${(v.quantidade * v.valorUnitario).toFixed(2)}</td>
+                    <td class="py-2 px-4 border">${v.cliente}</td>
+                    <td class="py-2 px-4 border"><button onclick="deletarVenda(${i})" class="bg-red-600 text-white px-2 py-1 rounded">Remover</button></td>
+                </tr>`;
+                body.innerHTML += row;
+                totalVendas += v.quantidade * v.valorUnitario;
+                const key = v.produto;
+                if (!produtosTemp[key]) produtosTemp[key] = 0;
+                produtosTemp[key] += v.quantidade * v.valorUnitario;
+                // Atualizar estoque
+                const prod = produtos.find(p => p.nome === v.produto);
+                if (prod) {
+                    prod.quantidade -= v.quantidade;
+                }
+            });
+            document.getElementById('vendas-totais').textContent = `R$ ${totalVendas.toFixed(2)}`;
+            const ticketMedio = vendas.length > 0 ? totalVendas / vendas.length : 0;
+            document.getElementById('ticket-medio').textContent = `R$ ${ticketMedio.toFixed(2)}`;
+            const lucrativos = Object.entries(produtosTemp).sort((a,b) => b[1] - a[1]).slice(0,5);
+            document.getElementById('produtos-lucrativos').innerHTML = lucrativos.map(([prod, val]) => `<li>${prod}: R$ ${val.toFixed(2)}</li>`).join('');
+            salvarDados();
+        }
+
+        document.getElementById('btn-add-venda').addEventListener('click', () => {
+            document.getElementById('modal-venda').style.display = 'block';
+        });
+        document.querySelector('#modal-venda .close').addEventListener('click', () => {
+            document.getElementById('modal-venda').style.display = 'none';
+        });
+        document.getElementById('form-venda').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            vendas.push({
+                produto: formData.get('produto'),
+                quantidade: parseInt(formData.get('quantidade')),
+                valorUnitario: parseFloat(formData.get('valorUnitario')),
+                cliente: formData.get('cliente') || 'Anônimo'
+            });
+            renderVendas();
+            renderEstoque();
+            e.target.reset();
+            document.getElementById('modal-venda').style.display = 'none';
+        });
+        function deletarVenda(index) {
+            vendas.splice(index, 1);
+            renderVendas();
+        }
+
+        // Controle de Estoque
+        function renderEstoque() {
+            const body = document.getElementById('estoque-body');
+            body.innerHTML = '';
+            let baixos = 0;
+            produtos.forEach((p, i) => {
+                const status = p.quantidade <= p.quantMin ? 'bg-red-200' : '';
+                const row = `<tr class="text-center ${status}">
+                    <td class="py-2 px-4 border">${p.nome}</td>
+                    <td class="py-2 px-4 border">${p.quantidade}</td>
+                    <td class="py-2 px-4 border">${p.quantMin}</td>
+                    <td class="py-2 px-4 border">${p.quantMax}</td>
+                    <td class="py-2 px-4 border"><button onclick="aletarEstoque(${i})" class="bg-yellow-600 text-white px-2 py-1 rounded">Aletar</button> <button onclick="deletarProduto(${i})" class="bg-red-600 text-white px-2 py-1 rounded">Remover</button></td>
+                </tr>`;
+                body.innerHTML += row;
+                if (p.quantidade <= p.quantMin) baixos++;
+            });
+            document.getElementById('estoques-baixos').textContent = baixos;
+            salvarDados();
+        }
+
+        document.getElementById('btn-add-produto').addEventListener('click', () => {
+            document.getElementById('modal-produto').style.display = 'block';
+        });
+        document.querySelector('#modal-produto .close').addEventListener('click', () => {
+            document.getElementById('modal-produto').style.display = 'none';
+        });
+        document.getElementById('form-produto').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            produtos.push({
+                nome: formData.get('nome'),
+                quantidade: parseInt(formData.get('quantidade')),
+                quantMin: parseInt(formData.get('quantMin')),
+quantMax: parseInt(formData.get('quantMax'))
+            });
+            renderEstoque();
+            e.target.reset();
+            document.getElementById('modal-produto').style.display = 'none';
+        });
+        function deletarProduto(index) {
+            produtos.splice(index, 1);
+            renderEstoque();
+        }
+        function alertaEstoque(index) {
+            alert(`Alerta: ${produtos[index].nome} está com quantidade baixa!`);
+        }
+
+        // Análise de Clientes
+        function renderClientes() {
+            const body = document.getElementById('clientes-body');
+            body.innerHTML = '';
+            let ativos = 0;
+            clientes.forEach((c, i) => {
+                const totalCompras = vendas.filter(v => v.cliente === c.nome).reduce((sum, v) => sum + v.quantidade * v.valorUnitario, 0);
+                const status = totalCompras > 0 ? 'Ativo' : 'Inativo';
+                const row = `<tr class="text-center">
+                    <td class="py-2 px-4 border">${c.nome}</td>
+                    <td class="py-2 px-4 border">${c.email}</td>
+                    <td class="py-2 px-4 border">R$ ${totalCompras.toFixed(2)}</td>
+                    <td class="py-2 px-4 border">${status}</td>
+                    <td class="py-2 px-4 border"><button onclick="deletarCliente(${i})" class="bg-red-600 text-white px-2 py-1 rounded">Remover</button></td>
+                </tr>`;
+                body.innerHTML += row;
+                if (status === 'Ativo') ativos++;
+            });
+            document.getElementById('clientes-ativos').textContent = ativos;
+            salvarDados();
+        }
+
+        document.getElementById('btn-add-cliente').addEventListener('click', () => {
+            document.getElementById('modal-cliente').style.display = 'block';
+        });
+        document.querySelector('#modal-cliente .close').addEventListener('click', () => {
+            document.getElementById('modal-cliente').style.display = 'none';
+        });
+        document.getElementById('form-cliente').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            clientes.push({
+                nome: formData.get('nome'),
+                email: formData.get('email')
+            });
+            renderClientes();
+            e.target.reset();
+            document.getElementById('modal-cliente').style.display = 'none';
+        });
+        function deletarCliente(index) {
+            clientes.splice(index, 1);
+            renderClientes();
+        }
+
+        // Geração de PDFs
+        function gerarRelatorioFinanceiro() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            doc.text("Relatório Financeiro", 20, 20);
+            doc.text(`Total Receitas: R$ ${document.getElementById('total-receitas').textContent}`, 20, 40);
+            doc.text(`Total Despesas Empresariais: R$ ${document.getElementById('total-despesas-emp').textContent}`, 20, 50);
+            doc.text(`Total Despesas Pessoais: R$ ${document.getElementById('total-despesas-pes').textContent}`, 20, 60);
+            doc.text(`Lucro Líquido: R$ ${document.getElementById('lucro-liquido').textContent}`, 20, 70);
+            doc.save('relatorio_financeiro.pdf');
+        }
+        function gerarRelatorioVendas() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            doc.text("Relatório de Vendas", 20, 20);
+            doc.text(`Vendas Totais: R$ ${document.getElementById('vendas-totais').textContent}`, 20, 40);
+            doc.text(`Ticket Médio: R$ ${document.getElementById('ticket-medio').textContent}`, 20, 50);
+            vendas.forEach((v, i) => {
+                doc.text(`${v.produto} - Qt: ${v.quantidade} - Total: R$ ${(v.quantidade * v.valorUnitario).toFixed(2)}`, 20, 60 + i*10);
+            });
+            doc.save('relatorio_vendas.pdf');
+        }
+        function gerarRelatorioEstoque() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            doc.text("Relatório de Estoque", 20, 20);
+            produtos.forEach((p, i) => {
+                doc.text(`${p.nome} - Qt Atual: ${p.quantidade} - Min: ${p.quantMin} - Max: ${p.quantMax}`, 20, 40 + i*10);
+            });
+            doc.save('relatorio_estoque.pdf');
+        }
+        function gerarRelatorioClientes() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            doc.text("Relatório de Clientes", 20, 20);
+            clientes.forEach((c, i) => {
+                const total = vendas.filter(v => v.cliente === c.nome).reduce((sum, v) => sum + v.quantidade * v.valorUnitario, 0);
+                doc.text(`${c.nome} (${c.email}) - Total Compras: R$ ${total.toFixed(2)}`, 20, 40 + i*10);
+            });
+            doc.save('relatorio_clientes.pdf');
+        }
+
+        // Gráficos no Dashboard
+        document.addEventListener('DOMContentLoaded', () => {
+            renderTransacoes();
+            renderVendas();
+            renderEstoque();
+            renderClientes();
+            // Gráfico de Vendas por Produto
+            const ctx1 = document.getElementById('chart-vendas').getContext('2d');
+            const produtosVendidos = vendas.reduce((acc, v) => {
+                acc[v.produto] = (acc[v.produto] || 0) + v.quantidade;
+                return acc;
+            }, {});
+            new Chart(ctx1, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(produtosVendidos),
+                    datasets: [{
+                        label: 'Quantidade Vendida',
+                        data: Object.values(produtosVendidos),
+                        backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                        borderColor: 'rgba(54, 162, 235, 1)',
+                        borderWidth: 1
+                    }]
+                }
+            });
+            // Gráfico de Lucro Mensal (simulado)
+            const ctx2 = document.getElementById('chart-lucro').getContext('2d');
+            const meses = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun'];
+            const lucros = [1000, 1500, 1200, 1800, 2000, 2200]; // Exemplo
+            new Chart(ctx2, {
+                type: 'line',
+                data: {
+                    labels: meses,
+                    datasets: [{
+                        label: 'Lucro (R$)',
+                        data: lucros,
+                        backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                        borderColor: 'rgba(75, 192, 192, 1)',
+                        borderWidth: 1
+                    }]
+                }
+            });
+        });
+
+        function salvarDados() {
+            localStorage.setItem('transacoes', JSON.stringify(transacoes));
+            localStorage.setItem('vendas', JSON.stringify(vendas));
+            localStorage.setItem('produtos', JSON.stringify(produtos));
+            localStorage.setItem('clientes', JSON.stringify(clientes));
+        }
+    </script>
+</body>
+</html>
+</content>
+</create_file>

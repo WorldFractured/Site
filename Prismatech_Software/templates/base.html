@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+   <meta charset="UTF-8">
+   <link href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.3/dist/lux/bootstrap.min.css" rel="stylesheet">
+   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css')}}">
+   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+   <link rel="shortcut icon" href="../static/img/icon2.png" type="image/x-icon">
+   <title>{% block title %}Prisma Tech{% endblock %}</title>
+</head>
+<!-- Mensagens flash globais -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="container mt-3">
+   {% for category, message in messages %}
+   <div class="alert alert-{{ category }} alert-dismissible fade show text-center" role="alert">
+      {{ message }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+   </div>
+   {% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+<body>
+   <link href="https://cdn.jsdelivr.net/npm/remixicon@3.2.0/fonts/remixicon.css" rel="stylesheet">
+   <link rel="stylesheet" href="../static/css/navbar.css">
+   <!--=============== HEADER ===============-->
+   <header class="header">
+      <nav class="nav container">
+         <div class="nav__data">
+            <a href="{{url_for('index')}}" class="nav__logo">
+               <img src="../static/img/icon2.png" alt="Prisma Tech">
+               Prisma Tech
+            </a>
+
+            <div class="nav__toggle" id="nav-toggle">
+               <i class="ri-menu-line nav__burger"></i>
+               <i class="ri-close-line nav__close"></i>
+            </div>
+         </div>
+
+         <!--=============== NAV MENU ===============-->
+         <div class="nav__menu" id="nav-menu">
+            <ul class="nav__list">
+               <li><a href="{{ url_for('index') }}" class="nav__link"><span>Home</span></a></li>
+
+               <li><a href="{{ url_for('pedidos_bp.pedidos') }}" class="nav__link"><span>Pedidos</span></a></li>
+
+               <!--=============== DROPDOWN 1 ===============-->
+               <li class="dropdown__item">
+                  <div class="nav__link">
+                     Cadastros <i class="ri-arrow-down-s-line dropdown__arrow"></i>
+                  </div>
+
+                  <ul class="dropdown__menu">
+
+
+                     <!--=============== DROPDOWN SUBMENU ===============-->
+                     <li class="dropdown__subitem">
+                        <div class="dropdown__link">
+                           <i class="bi bi-boxes"></i> Produtos <i class="ri-add-line dropdown__add"></i>
+                        </div>
+
+                        <ul class="dropdown__submenu">
+                           <li>
+                              <a href="{{ url_for('produtos_bp.produtos') }}" class="dropdown__sublink">
+                                 <i class="bi bi-box-seam"></i> Produto
+                              </a>
+                           </li>
+
+                           <li>
+                              <a href="{{ url_for('categorias_bp.categorias') }}" class="dropdown__sublink">
+                                 <i class="bi bi-bookmark"></i> Categoria
+                              </a>
+                           </li>
+
+
+                        </ul>
+                     </li>
+                     <li>
+                        <a href="{{ url_for('fornecedores_bp.fornecedores') }}" class="dropdown__link">
+                           <i class="bi bi-truck"></i> Fornecedores
+                        </a>
+                     </li>
+
+                     <li>
+                        <a href="{{ url_for('clientes_bp.clientes') }}" class="dropdown__link">
+                           <i class="ri-group-line"></i> Clientes
+                        </a>
+                     </li>
+                     <li>
+                        <a href="{{ url_for('usuarios_bp.usuarios') }}" class="dropdown__link">
+                           <i class="bi bi-person-vcard"></i> Usuários
+                        </a>
+                     </li>
+                  </ul>
+               </li>
+
+               <li><a href="{{ url_for('caixa_bp.caixa') }}" class="nav__link"><span>Caixa</span></a></li>
+
+               <li><a href="#" class="nav__link"><span>Estoque</span></a></li>
+
+               <li><a href="{{ url_for('login_financeiro') }}" class="nav__link"><span>Financeiro</span></a></li>
+            </ul>
+         </div>
+
+         <div class="nav__perfil">
+            <a href="{{ url_for('perfil_bp.perfil') }}" class="perfil d-flex align-items-center" title="Perfil">
+               {% if usuario_logado and usuario_logado.avatar %}
+               <img src="{{ url_for('static', filename='uploads/' + usuario_logado.avatar) }}" alt="Avatar"
+                  class="rounded-circle border" width="48" height="48" style="object-fit: cover;">
+               {% else %}
+               <img src="{{ url_for('static', filename='img/avatar_default.png') }}" alt="Avatar padrão"
+                  class="rounded-circle border" width="48" height="48" style="object-fit: cover;">
+               {% endif %}
+            </a>
+         </div>
+
+
+
+         <div class="nav__perfil">
+            <a href="{{ url_for('logout') }}" class="perfil" title="Sair">
+               <i class="bi bi-box-arrow-left"></i>
+            </a>
+         </div>
+      </nav>
+   </header>
+
+
+   <main class="main">
+      {% block content %}{% endblock %}
+   </main>
+
+
+   <!--=============== MAIN JS ===============-->
+   <script src="../static/js/navbar.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,95 @@
+/* Configurações da página */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+/* Fonte dos parágrafos */
+p {
+  font-family: Arial;
+}
+
+/* Estilo do body: fundo, altura e centralização */
+body {
+  background-image: url(../img/formas_login2.png);
+  background-size: cover;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Container principal do formulário */
+.container {
+  background-color: #0c178b;
+  padding: 40px;
+  border-radius: 40px;
+  width: 500px;
+  text-align: center;
+  color: #ffffff
+}
+
+/* Título principal */
+h1 {
+  margin-bottom: 30px;
+}
+
+/* Estilo dos labels dos inputs */
+label {
+  display: block;
+  color: #ffffff;
+  font-size: 18px;
+  margin-bottom: 10px;
+  text-align: left;
+}
+
+/* Estilo dos campos de entrada */
+input {
+  width: 100%;
+  padding: 12px;
+  border-radius: 25px;
+  border: none;
+  outline: none;
+  margin-bottom: 20px;
+  background-color: #f6f6f6;
+  font-size: 16px;
+}
+
+/* Estilo do botão */
+.bt {
+  background-color: #7b00ff;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 50px;
+  font-weight: 500;
+  cursor: pointer;
+  width: 100%;
+  font-family: Arial;
+}
+
+/* Efeito hover do botão */
+.btn:hover {
+  background-color: #5514cd;
+  box-shadow: 0 0 10px #6f21ff;
+}
+
+/* Estilo dos links dentro do botão */
+.btn a {
+  color: #000000;      /* Texto dentro do botão*/
+  text-decoration: none;
+}
+
+.bt:hover a {
+  color: white;
+  transition: color 0.4s ease;
+}
+
+/* Texto informativo adicional */
+.info {
+  margin-top: 10px;
+  color: #ff0000;
+  font-size: 15px;
+  font-style: italic;
+}

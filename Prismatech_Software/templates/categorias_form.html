@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Prisma Tech{% endblock %}
+{% block content %}
+
+<div class="container mt-4">
+    <h1 class="fw-bold text-uppercase">Adicionar Nova Categoria</h1>
+    <form method="POST">
+        <div class="mb-3">
+            <label for="nome" class="form-label fw-semibold">Nome da categoria</label>
+            <input type="text" class="form-control" id="nome" name="nome" required>
+        </div>
+        <div class="mb-3">
+            <label for="produtos" class="form-label fw-semibold">Produtos</label>
+            <select multiple class="form-select" id="produtos" name="produtos">
+                {% for produto in produtos %}
+                <option value="{{ produto.id }}" {% if produtos_selecionados and (produto.id|string) in
+                    produtos_selecionados %}selected{% endif %}>
+                    {{ produto.nome }}  
+                </option>
+                {% endfor %}
+            </select>
+            <small class="text-muted">Segure Ctrl para selecionar vários</small>
+        </div>
+        <button type="submit" class="btn btn-success">Salvar</button>
+        <a href="{{ url_for('categorias_bp.categorias') }}" class="btn btn-secondary">Cancelar</a>
+    </form>
+</div>
+
+{% endblock %}

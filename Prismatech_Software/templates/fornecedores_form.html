@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}Prisma Tech{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <div class="card shadow-sm rounded">
+        <div class="py-2 px-3 text-center text-uppercase fw-semibold text-white" style="background-color: #0c178b;">
+            <h4>CADASTRO DE FORNECEDORES</h4>
+            
+        </div>
+        <div class="card-body bg-light">
+            <form method="POST"
+                action="{{ url_for('fornecedores_bp.salvar' if not fornecedor else 'fornecedores_bp.atualizar') }}">
+                {% if fornecedor %}
+                <input type="hidden" name="id" value="{{ fornecedor.id }}">
+                {% endif %}
+
+                <div>
+                    <!-- DADOS -->
+                    <h4 class="fw-bold">DADOS</h4>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="nome" class="form-label">Nome Fantasia:</label>
+                            <input type="text" class="form-control" name="nome" id="nome"
+                                value="{{ fornecedor.nome if fornecedor else '' }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="nome" class="form-label">Razão Social:</label>
+                            <input type="text" class="form-control" name="razao_social" id="razao_social"
+                                value="{{ fornecedor.nome if fornecedor else '' }}" required>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-8">
+                            <label for="cnpj" class="form-label">CNPJ:</label>
+                            <input type="text" class="form-control" name="cnpj" id="cnpj"
+                                value="{{ fornecedor.cnpj if fornecedor else '' }}" maxlength="18" OnKeyPress="formatar('##.###.###/####-##',this)">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="IE" class="form-label">IE:</label>
+                            <input type="text" class="form-control" name="IE" id="IE"
+                                value="{{ fornecedor.IE if fornecedor else '' }}" maxlength="15" OnKeyPress="formatar('###.###.###.###',this)">
+                        </div>
+                    </div>
+
+
+                    <!-- ENDEREÇO -->
+
+                    <h4 class="fw-bold">ENDEREÇO</h4>
+                    <div class="row mb-3">
+                        <div class="col-md-8">
+                            <label for="logradouro" class="form-label">Logradouro:</label>
+                            <input type="text" class="form-control" name="logradouro" id="logradouro"
+                                value="{{ fornecedor.logradouro if fornecedor else '' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="numero" class="form-label">Número:</label>
+                            <input type="text" class="form-control" name="numero" id="numero"
+                                value="{{ fornecedor.numero if fornecedor else '' }}">
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-3">
+                            <label for="cep" class="form-label">CEP:</label>
+                            <input type="text" class="form-control" name="cep" id="cep"
+                                value="{{ fornecedor.cep if fornecedor else '' }}" maxlength="9" OnKeyPress="formatar('#####-###',this)">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="cidade" class="form-label">Cidade:</label>
+                            <input type="text" class="form-control" name="cidade" id="cidade"
+                                value="{{ fornecedor.cidade if fornecedor else '' }}">
+                        </div>
+
+                        <div class="col-md-3">
+                            <label for="UF" class="form-label">UF:</label>
+                            <input type="text" class="form-control" name="UF" id="UF"
+                                value="{{ fornecedor.UF if fornecedor else '' }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="complemento" class="form-label">Complemento:</label>
+                            <input type="text" class="form-control" name="complemento" id="complemento"
+                                value="{{ fornecedor.complemento if fornecedor else '' }}">
+                        </div>
+                    </div>
+
+
+                    <!-- CONTATO -->
+                    <h4 class="fw-bold">CONTATO</h4>
+                    <div class="row mb-4">
+                        <div class="col-md-4">
+                            <label for="telefone" class="form-label">Telefone:</label>
+                            <input type="text" class="form-control" name="telefone" id="telefone"
+                                value="{{ fornecedor.telefone if fornecedor else '' }}" maxlength="14" OnKeyPress="formatar('(##) ####-#####',this)">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="celular" class="form-label">Celular:</label>
+                            <input type="text" class="form-control" name="celular" id="celular"
+                                value="{{ fornecedor.celular if fornecedor else '' }}" maxlength="15" OnKeyPress="formatar('(##) #####-####',this)">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="email" class="form-label">E-mail:</label>
+                            <input type="email" class="form-control" name="email" id="email"
+                                value="{{ fornecedor.email if fornecedor else '' }}">
+                        </div>
+                    </div>
+
+                    <!-- BOTÕES -->
+                    <div class="d-flex justify-content-between">
+                        <button type="submit" class="btn btn-success px-4">EFETIVAR CADASTRO</button>
+                        <button type="reset" class="btn btn-danger px-4">LIMPAR DADOS</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>  
+  function formatar(mascara, documento) {
+    let i = documento.value.length;
+    let saida = '#';
+    let texto = mascara.substring(i);
+    while (texto.substring(0, 1) != saida && texto.length ) {
+      documento.value += texto.substring(0, 1);
+      i++;
+      texto = mascara.substring(i);
+    }
+  }
+</script>
+{% endblock %}

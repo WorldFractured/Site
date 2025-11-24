@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Prisma Tech{% endblock %}
+{% block content %}
+
+<div class="container-fluid">
+    <!-- Cabeçalho com título e botão para adicionar nova categoria -->
+    <div class="d-flex justify-content-between align-items-center mb-3 mt-4">
+        <h1 class="fw-bold text-uppercase">Categorias</h1>
+        <a href="{{ url_for('categorias_bp.nova_categorias') }}" id="btn-pages"
+            class="btn mb-3 border border-2 rounded-3">
+            <i class="bi bi-plus-circle"></i> <span class="fw-semibold">Nova Categoria</span>
+        </a>
+    </div>
+
+    <!-- Bloco para exibir mensagens flash -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="d-flex justify-content-center mt-3">
+        <div class="w-100" style="max-width: 400px;">
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show text-center mb-2" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    {% endwith %}
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover align-middle">
+            <thead class="table-primary text-center">
+                <tr>
+                    <th class="fw-bold">Nome da categoria</th>
+                    <th class="fw-bold">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Loop para mostrar cada categoria -->
+                {% for categoria in categorias %}
+                <tr>
+                    <td>
+                        <span class="fw-bold text-uppercase">{{ categoria.nome }}</span>
+                        <li class="mt-2 mb-0" style="list-style: none; padding-left: 0;">
+                            {% for produto in categoria.produtos %}
+                        </li>
+                        <li>
+                            <span>{{ produto.nome }}</span>
+                        </li>
+                        {% else %}
+                        <li class="text-muted">Nenhum produto associado</li>
+                        {% endfor %}
+                        </li>
+                    </td>
+                    <td class="text-center">
+                        <a href="{{ url_for('categorias_bp.editar_categorias', id=categoria.id) }}"
+                            class="btn btn-sm btn-primary">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <a href="{{ url_for('categorias_bp.excluir_categorias', id=categoria.id) }}"
+                            class="btn btn-sm btn-danger me-1"
+                            onclick="return confirm('Tem certeza que deseja excluir?')">
+                            <i class="bi bi-trash"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <!-- Caso não haja categorias cadastradas -->
+                <tr>
+                    <td colspan="2" class="text-center text-muted">Nenhuma categoria cadastrada.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" 
+integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+{% endblock %}

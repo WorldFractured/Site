@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block title %}Hammer Time{% endblock %}
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-md-10 col-lg-8">
+        <div class="card shadow-sm">
+            <!-- Cabeçalho do card com título dinâmico -->
+            <div class="py-2 px-3 text-center text-uppercase fw-semibold text-white" style="background-color: #0c178b;">
+                <h4> {{ "Novo Pedido" if not pedido else "Editar Pedido" }} </h4>
+            </div>
+
+            <div class="card-body">
+                <!-- Formulário que muda a URL de ação conforme se é novo pedido ou edição -->
+                {% if pedido %}
+                <form method="POST" action="{{ url_for('pedidos_bp.editar_pedido', id=pedido.id) }}">
+                    {% else %}
+                    <form method="POST" action="{{ url_for('pedidos_bp.novo_pedido') }}">
+                        {% endif %}
+
+                        <!-- Seleção de cliente -->
+                        <div class="mb-3">
+                            <label for="cliente_id" class="form-label">Cliente</label>
+                            <select name="cliente_id" id="cliente_id" class="form-select" required>
+                                {% for cliente in clientes %}
+                                <option value="{{ cliente.id }}" {{ 'selected' if pedido and
+                                    pedido.cliente_id==cliente.id }}>
+                                    {{ cliente.nome }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+
+                        <div class="row mb-3">
+                            <!-- Campo para buscar produtos com autocomplete -->
+                            <div class="col-md-8">
+                                <label for="produto" class="form-label">Produtos</label>
+                                <input id="searchNome" class="form-control border-0" type="text"
+                                    placeholder="Digite o nome do produto">
+                                <div id="sugestoes" class="autocomplete-suggestions"></div>
+                            </div>
+
+                            <!-- Campo de data/hora do pedido -->
+                            <div class="col-md-4">
+                                <label for="data_pedido" class="form-label">Data e Hora do Pedido</label>
+                                <input type="datetime-local" class="form-control" id="data_pedido" name="data_pedido"
+                                    value="{{ data_pedido.strftime('%Y-%m-%dT%H:%M') }}" {% if pedido %}
+                                    data-edicao="true" {% endif %} required>
+                            </div>
+                        </div>
+
+
+                        <!-- Tabela com os produtos selecionados no pedido -->
+                        <div class="mb-3">
+                            <table class="table table-bordered align-middle" id="produtos-table">
+                                <thead class="table-primary thead-compact">
+                                    <tr class="celula">
+                                        <th>Imagem</th>
+                                        <th>Produto</th>
+                                        <th>Quantidade</th>
+                                        <th>Preço Unitário</th>
+                                        <th>Subtotal</th>
+                                        <th>Ação</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="produtos-body">
+                                    {# Produtos adicionados aparecem aqui #}
+                                    {% if pedido and itens_selecionados %}
+                                    {% for produto in produtos %}
+                                        {% if produto.id in itens_selecionados %}
+                                        <tr>
+                                            <td>
+                                                <img src="{{ url_for('static', filename='uploads/' ~ produto.imagem) }}"
+                                                    alt="{{ produto.nome }}" width="50" class="border rounded">
+                                            </td>
+                                            <td>
+                                                <input type="hidden" name="produto_id[]" value="{{ produto.id }}">
+                                                {{ produto.nome }}
+                                            </td>
+                                            <td>
+                                                <input type="number" name="quantidade[]"
+                                                    value="{{ itens_selecionados[produto.id] }}" min="1"
+                                                    class="form-control quantidade-input" oninput="atualizaSubtotal(this)">
+                                            </td>
+                                            <td>R$ <span class="preco">{{ produto.preco | round(2) }}</span></td>
+                                            <td>R$ <span class="subtotal">0.00</span></td>
+                                            <td>
+                                                <button type="button" class="btn btn-danger btn-sm"
+                                                    onclick="removerLinha(this)">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        {% endif %}
+                                    {% endfor %}
+                                    {% endif %}
+                                </tbody>
+                            </table>
+
+                            <!-- Mostra o total geral do pedido -->
+                            <div class="d-flex justify-content-end fs-5 fw-bold mt-3">
+                                <span>Total: R$ <span id="total-geral">0.00</span></span>
+                            </div>
+                        </div>
+
+                        <!-- Botões Salvar/Atualizar e Voltar -->
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-between mt-4">
+                            <button type="submit" id="btn-save" class="btn btn-success">
+                                <i class="bi bi-save"></i> {{ "Salvar" if not pedido else "Atualizar" }}
+                            </button>
+                            <a href="{{ url_for('pedidos_bp.pedidos') }}" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> Voltar
+                            </a>
+                        </div>
+                    </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Inclusão do script JS que manipula produtos, autocomplete, tabela e totais -->
+<script src="{{ url_for('static', filename='js/produtos.js') }}"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const campoData = document.getElementById("data_pedido");
+
+        // Só atualiza em tempo real se for NOVO pedido
+        if (!campoData.hasAttribute("data-edicao")) {
+            function atualizarDataHora() {
+                const agora = new Date();
+                const ano = agora.getFullYear();
+                const mes = String(agora.getMonth() + 1).padStart(2, "0");
+                const dia = String(agora.getDate()).padStart(2, "0");
+                const hora = String(agora.getHours()).padStart(2, "0");
+                const minuto = String(agora.getMinutes()).padStart(2, "0");
+
+                campoData.value = `${ano}-${mes}-${dia}T${hora}:${minuto}`;
+            }
+
+            atualizarDataHora(); // já preenche ao carregar
+            setInterval(atualizarDataHora, 1000 * 60); // atualiza a cada minuto
+        }
+    });
+</script>
+
+{% endblock %}

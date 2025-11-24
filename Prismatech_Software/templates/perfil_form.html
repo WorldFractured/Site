@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Editar Perfil{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <h2 class="text-center fw-bold mb-4">Editar Perfil</h2>
+    <div class="mx-auto" style="max-width: 500px;">
+        <form method="POST" enctype="multipart/form-data">
+            <div class="text-center mb-3">
+                {% if usuario.avatar %}
+                <img src="{{ url_for('static', filename='uploads/' + usuario.avatar) }}" alt="Avatar"
+                    class="rounded-circle mb-3 border" style="width:120px; height:120px; object-fit:cover;">
+                {% else %}
+                <img src="{{ url_for('static', filename='img/avatar_default.png') }}" alt="Avatar"
+                    class="rounded-circle mb-3 border" style="width:120px; height:120px; object-fit:cover;">
+                {% endif %}
+                <div class="mt-2">
+                    <label for="avatar" class="form-label">Alterar foto:</label>
+                    <input type="file" class="form-control" id="avatar" name="avatar" accept="image/*">
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label for="nome" class="form-label">Nome:</label>
+                <input type="text" class="form-control" id="nome" name="nome" value="{{ usuario.username }}" required>
+            </div>
+
+            <div class="mb-3">
+                <label for="email" class="form-label">Email:</label>
+                <input type="email" class="form-control" id="email" name="email" value="{{ usuario.email }}" required>
+            </div>
+
+            <div class="mb-3">
+                <label for="telefone" class="form-label">Telefone:</label>
+                <input type="text" class="form-control" id="telefone" name="telefone" value="{{ usuario.telefone }}">
+            </div>
+
+            <button type="submit" class="btn btn-primary">Salvar</button>
+            <a href="{{ url_for('perfil_bp.perfil') }}" class="btn btn-secondary">Cancelar</a>
+        </form>
+
+    </div>
+</div>´
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const telefoneInput = document.getElementById('telefone');
+
+        telefoneInput.addEventListener('input', function (e) {
+            let value = e.target.value.replace(/\D/g, ''); // remove tudo que não é número
+
+            // (11) 55 99999-9999
+            if (value.length > 0) {
+                value = '(' + value;
+            }
+            if (value.length > 3) {
+                value = value.slice(0, 3) + ') ' + value.slice(3);
+            }
+            if (value.length > 7) {
+                value = value.slice(0, 7) + ' ' + value.slice(7);
+            }
+            if (value.length > 13) {
+                value = value.slice(0, 13) + '-' + value.slice(13, 17);
+            }
+
+            e.target.value = value.slice(0, 18); // limita o tamanho máximo
+        });
+    });
+</script>
+
+
+
+{% endblock %}

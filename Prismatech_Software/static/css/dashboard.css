@@ -1,0 +1,109 @@
+/* Centraliza o conteúdo principal */
+.container-fluid {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 90vh;
+}
+
+/* Título */
+.title {
+    text-align: center;
+    margin-bottom: 4rem;
+    color: #000000;
+    font-size: 2.5rem;
+    letter-spacing: 1.00em;
+}
+
+/* Cards principais em linha centralizada */
+.row.mb-5 {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: stretch;
+    gap: 2.5rem;
+    width: 100%;
+    margin-bottom: 3rem !important;
+}
+
+.card {
+    flex: 1 1 0;
+    max-width: 300px;
+    min-width: 220px;
+    height: 170px;
+    border-radius: 24px !important;
+    box-shadow: 0 8px 32px rgba(54, 162, 235, 0.12);
+    border: none;
+    background: hsl(220, 24%, 15%);
+    transition: transform 0.15s;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.card:hover {
+    transform: translateY(-8px) scale(1.04);
+    box-shadow: 0 16px 48px rgba(54, 162, 235, 0.18);
+}
+
+.card-body {
+    padding: 2rem 1rem !important;
+    text-align: center;
+}
+
+#dash, .card-body .valor {
+    font-size: 2.3rem;
+    color: #7c3aed;
+    font-weight: 700;
+    margin-bottom: 0.7rem;
+}
+
+.card-body span, .card-body .descricao {
+    color: #fff;
+    font-size: 1.2rem;
+    font-weight: 600;
+}
+
+/* Dashboard grande abaixo dos cards */
+.dashboard-grafico {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    background: #22252b;
+    border-radius: 24px;
+    box-shadow: 0 4px 16px rgba(54, 162, 235, 0.10);
+    padding: 2.5rem 2rem;
+    min-height: 350px;
+    margin-bottom: 2rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Responsividade */
+@media (max-width: 1200px) {
+    .dashboard-grafico {
+        max-width: 98vw;
+        padding: 1.5rem 0.5rem;
+    }
+    .row.mb-5 {
+        gap: 1.2rem;
+    }
+}
+
+@media (max-width: 991px) {
+    .row.mb-5 {
+        flex-direction: column;
+        gap: 2rem;
+        align-items: center;
+    }
+    .card {
+        max-width: 100%;
+        height: 150px;
+    }
+    .dashboard-grafico {
+        min-height: 220px;
+        padding: 1rem 0.2rem;
+    }
+}

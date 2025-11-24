@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Prisma Tech{% endblock %}
+{% block content %}
+
+<div class="container-fluid">
+  <!-- Cabeçalho com título e botão para adicionar novo fornecedor -->
+  <div class="d-flex justify-content-between align-items-center mt-4 mb-3">
+    <h1 class="fw-bold">FORNECEDORES</h1>
+    <a href="{{ url_for('fornecedores_bp.novo') }}" id="btn-pages" class="btn mb-3 border border-2 rounded-3">
+      <i class="bi bi-person-plus"></i> Novo Fornecedor
+    </a>
+  </div>
+
+  <!-- Tabela responsiva para listar os fornecedores -->
+  <div class="table-responsive">
+    <table class="table table-bordered table-hover align-middle">
+      <!-- Cabeçalho da tabela -->
+      <thead class="table-primary text-center">
+        <tr>
+          <th>ID</th>
+          <th>Nome</th>
+          <th>Email</th>
+          <th>Telefone</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Loop para exibir cada fornecedor -->
+        {% for fornecedor in fornecedores %}
+        <tr>
+          <td class="text-center">{{ fornecedor.id }}</td>
+          <td>{{ fornecedor.nome }}</td>
+          <td>{{ fornecedor.email }}</td>
+          <td>{{ fornecedor.telefone }}</td>
+          <td class="text-center">
+            <!-- Botão de editar  -->
+            {% if not fornecedor.pedidos %}
+            <a href="{{ url_for('fornecedores_bp.editar', id=fornecedor.id) }}"
+               class="btn btn-sm btn-primary">
+               <i class="bi bi-pencil"></i>
+            </a>
+            {% endif %}
+            <!-- Botão de excluir com confirmação -->
+            <a href="{{ url_for('fornecedores_bp.excluir', id=fornecedor.id) }}"
+               class="btn btn-sm btn-danger me-1"
+               onclick="return confirm('Tem certeza que deseja excluir?')">
+               <i class="bi bi-trash"></i>
+            </a>
+          </td>
+        </tr>
+        {% else %}
+        <!-- Mensagem caso não haja fornecedores cadastrados -->
+        <tr>
+          <td colspan="5" class="text-center text-muted">Nenhum fornecedor cadastrado.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+{% endblock %}

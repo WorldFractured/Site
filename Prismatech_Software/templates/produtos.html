@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Prisma Tech{% endblock %}
+{% block content %}
+
+<div class="container-fluid">
+    <!-- Cabeçalho com título e botão para adicionar novo produto -->
+    <div class="d-flex justify-content-between align-items-center mb-3 mt-4">
+        <h1 class="fw-bold text-uppercase">Produtos</h1>
+        <a href="{{ url_for('produtos_bp.novo_produto') }}" id="btn-pages" class="btn mb-3 border border-2 rounded-3">
+            <i class="bi bi-box-seam"></i> <span class="fw-semibold">Novo Produto</span>
+        </a>
+    </div>
+
+    <!-- Tabela responsiva para listar os produtos -->
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover align-middle">
+            <thead class="table-primary text-center">
+                <tr>
+                    <th class="fw-bold">Imagem</th>
+                    <th class="fw-bold">Nome</th>
+                    <th class="fw-bold">Descrição</th>
+                    <th class="fw-bold">Preço</th>
+                    <th class="fw-bold">Estoque</th>
+                    <th class="fw-bold">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Loop para mostrar cada produto -->
+                {% for produto in produtos %}
+                <tr>
+                    <td class="text-center">
+                        {% if produto.imagem %}
+                        <img src="{{ url_for('static', filename='uploads/' ~ produto.imagem) }}" width="80"
+                            class="img-thumbnail">
+                        {% else %}
+                        <span class="text-muted">Sem imagem</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ produto.nome }}</td>
+                    <td>{{ produto.descricao }}</td>
+                    <td>R$ {{ produto.preco | round(2) }}</td>
+                    <td>{{ produto.estoque }}</td>
+                    <td class="text-center">
+                        <!-- Botão editar só aparece se o produto não tiver pedidos associados -->
+                        {% if not produto.pedidos %}
+                        <a href="{{ url_for('produtos_bp.editar_produto', id=produto.id) }}"
+                            class="btn btn-sm btn-primary">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        {% endif %}
+                        <!-- Botão para excluir produto, com confirmação -->
+                        <a href="{{ url_for('produtos_bp.excluir_produto', id=produto.id) }}"
+                            class="btn btn-sm btn-danger me-1"
+                            onclick="return confirm('Tem certeza que deseja excluir?')">
+                            <i class="bi bi-trash"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <!-- Caso não haja produtos cadastrados -->
+                <tr>
+                    <td colspan="6" class="text-center text-muted">Nenhum produto cadastrado.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

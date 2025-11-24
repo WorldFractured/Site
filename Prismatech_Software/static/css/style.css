@@ -1,0 +1,160 @@
+/* Importa fonte Poppins do Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+/* Cores principais */
+.bg-primary {
+    background-color: #0c178b !important;
+}
+
+.bg-secondary {
+    background-color: #07006b !important;
+}
+
+
+
+/* Navbar */
+.navbar {
+    height: 80px !important;
+}
+
+#sidebar.navbar {
+    margin-bottom: 20px;
+}
+#sidebar .nav-link {
+    color: #fff;
+    /* font-weight: 500; */
+    font-size: 1em;
+    border: none;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.4s ease;
+    width: 100%;
+    padding: 12px;
+}
+#sidebar .nav-link:hover {
+    background-color: #5514cd;
+    box-shadow: 0 0 10px #6f21ff;
+}
+/* 
+Estilo da sidebar
+.sidebar {
+    background-color: #0b1478;
+    min-height: 100vh;
+    border-right: 1px solid #0000a7;
+    transition: all 0.2s ease-in;
+    padding-top: 1rem;
+    font-size: 20px;
+    font-weight: 900;
+}
+
+Links da sidebar
+.sidebar .nav-link {
+    color: #ffffff;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    margin-bottom: 20px;
+    transition: all 0.2s ease-in;
+}
+
+.sidebar .nav-link i {
+    margin-right: 30px;
+    font-size: 1.5rem;
+}
+
+Hover dos links da sidebar
+.sidebar .nav-link:hover {
+    background-color: #5514cd;
+}
+
+Sidebar minimizada
+.sidebar.minimized {
+    width: 80px !important;
+    padding-top: 0.5rem;
+}
+
+.sidebar.sidebar.minimized .nav-link {
+    justify-content: center;
+}
+
+.sidebar.minimized .nav-link i {
+    margin-right: 0;
+}
+
+.sidebar.sidebar.minimized .menu-text {
+    display: none !important;
+} */
+ 
+
+/* Responsividade para telas menores */
+@media (max-width: 991.98px) {
+    .sidebar.show+main {
+        filter: brightness(1);
+        /* Remove escurecimento do conteúdo */
+    }
+
+    .sidebar.show::before {
+        content: none;
+        /* Remove overlay escuro */
+    }
+}
+
+/* Textarea sem redimensionamento */
+textarea {
+    resize: none;
+}
+
+/* Estilos específicos  */
+#dash {
+    font-family: 'Poppins';
+    font-size: 34px;
+    font-weight: 500;
+    color: #0c178b;
+}
+
+#btn-add-produto {
+    font-size: 16px;
+}
+
+#btn-add-produto:hover,
+#btn-save:hover,
+#btn-pages:hover {
+    background-color: #0c178b;
+    color: white;
+}
+
+/* Estilos para sugestões de autocomplete */
+.autocomplete-suggestions {
+    position: absolute;
+    background-color: white;
+    width: 96.8%;
+    z-index: 1000;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.autocomplete-suggestions div {
+    padding: 8px;
+    cursor: pointer;
+}
+
+.opcao {
+    color: black;
+    font-weight: 400;
+}
+
+#sugestoes .opcao:hover {
+    background-color: #0c178b !important;
+    color: #ffffff;
+}
+
+/* Estilo do conteúdo principal */
+.main {
+
+    background-color: hsl(220, 100%, 97%);
+}
+
+.celula tr {
+    background-color: hsl(220, 100%, 97%);
+}
